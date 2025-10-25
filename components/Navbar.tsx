@@ -1,11 +1,19 @@
+// 'use client'
 import Link from 'next/link'
 import { Button } from './ui/button'
 
 // icons
-import { HomeIcon, Sprout } from 'lucide-react'
+import { HomeIcon, LogIn, LogOut, Sprout, User } from 'lucide-react'
 import ModeToggle from './ui/ModeToggle'
+import { stackServerApp } from '@/stack/server'
+import { getUserDetails } from '@/actions/user.actions'
+import { UserButton } from '@stackframe/stack'
 
-const Navbar = () => {
+const Navbar = async () => {
+  const user = await stackServerApp.getUser()
+
+  const app = await stackServerApp.urls
+  const userProfile = await getUserDetails(user?.id)
   return (
     <nav className='sticky top-0 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 z-50'>
       <div className='max-w-7xl mx-auto px-4'>
@@ -35,6 +43,36 @@ const Navbar = () => {
                 <span className='hidden lg:inline'>Home</span>
               </Link>
             </Button>
+
+            {user ? (
+              <>
+                {/* <Button
+                  variant='outline'
+                  className='flex items-center gap-2'
+                  asChild
+                >
+                  <Link href={app.signOut}>
+                    <LogOut className={'w-4 h-4'} />
+                    <span className='hidden lg:inline'>Sign Out</span>
+                  </Link>
+                </Button> */}
+                <UserButton />
+              </>
+            ) : (
+              <>
+                <Button
+                  variant='secondary'
+                  className='flex items-center gap-2'
+                  asChild
+                >
+                  <Link href={app.signIn}>
+                    <LogIn className={'w-4 h-4'} />
+                    <span className='hidden lg:inline'>Sign In</span>
+                  </Link>
+                </Button>
+              </>
+            )}
+
             <ModeToggle />
           </div>
         </div>
